@@ -1,17 +1,34 @@
 #!/bin/bash
 # Initialize planning files for a new session
-# Usage: ./init-session.sh [project-name]
+# Usage: ./init-session.sh [plan-name]
+#
+# When plan-name is provided:
+#   - Normalizes to lowercase with hyphens (e.g., "My Plan" -> "my-plan")
+#   - Creates ./plan/{normalized-name}/ directory
+#   - Creates task_plan.md, findings.md, progress.md inside
+#
+# When no plan-name is provided:
+#   - Creates files in current directory (backward compatible)
 
 set -e
 
-PROJECT_NAME="${1:-project}"
+PLAN_NAME="${1:-}"
 DATE=$(date +%Y-%m-%d)
 
-echo "Initializing planning files for: $PROJECT_NAME"
+if [ -n "$PLAN_NAME" ]; then
+	NORMALIZED=$(echo "$PLAN_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+	TARGET_DIR="./plan/$NORMALIZED"
+	mkdir -p "$TARGET_DIR"
+	echo "Initializing planning files for: $PLAN_NAME (normalized: $NORMALIZED)"
+	echo "Creating in: $TARGET_DIR/"
+else
+	TARGET_DIR="."
+	echo "Initializing planning files in current directory"
+fi
 
 # Create task_plan.md if it doesn't exist
-if [ ! -f "task_plan.md" ]; then
-    cat > task_plan.md << 'EOF'
+if [ ! -f "$TARGET_DIR/task_plan.md" ]; then
+	cat >"$TARGET_DIR/task_plan.md" <<'EOF'
 # Task Plan: [Brief Description]
 
 ## Goal
@@ -56,14 +73,14 @@ Phase 1
 | Error | Resolution |
 |-------|------------|
 EOF
-    echo "Created task_plan.md"
+	echo "Created $TARGET_DIR/task_plan.md"
 else
-    echo "task_plan.md already exists, skipping"
+	echo "$TARGET_DIR/task_plan.md already exists, skipping"
 fi
 
 # Create findings.md if it doesn't exist
-if [ ! -f "findings.md" ]; then
-    cat > findings.md << 'EOF'
+if [ ! -f "$TARGET_DIR/findings.md" ]; then
+	cat >"$TARGET_DIR/findings.md" <<'EOF'
 # Findings & Decisions
 
 ## Requirements
@@ -83,14 +100,14 @@ if [ ! -f "findings.md" ]; then
 ## Resources
 -
 EOF
-    echo "Created findings.md"
+	echo "Created $TARGET_DIR/findings.md"
 else
-    echo "findings.md already exists, skipping"
+	echo "$TARGET_DIR/findings.md already exists, skipping"
 fi
 
 # Create progress.md if it doesn't exist
-if [ ! -f "progress.md" ]; then
-    cat > progress.md << EOF
+if [ ! -f "$TARGET_DIR/progress.md" ]; then
+	cat >"$TARGET_DIR/progress.md" <<'EOF'
 # Progress Log
 
 ## Session: $DATE
@@ -110,11 +127,11 @@ if [ ! -f "progress.md" ]; then
 | Error | Resolution |
 |-------|------------|
 EOF
-    echo "Created progress.md"
+	echo "Created $TARGET_DIR/progress.md"
 else
-    echo "progress.md already exists, skipping"
+	echo "$TARGET_DIR/progress.md already exists, skipping"
 fi
 
 echo ""
 echo "Planning files initialized!"
-echo "Files: task_plan.md, findings.md, progress.md"
+echo "Files: task_plan.md, findings.md, progress.md in $TARGET_DIR"

@@ -7,21 +7,21 @@ hooks:
   UserPromptSubmit:
     - hooks:
         - type: command
-          command: "if [ -f task_plan.md ]; then echo '[planning-with-files] ACTIVE PLAN — current state:'; head -50 task_plan.md; echo ''; echo '=== recent progress ==='; tail -20 progress.md 2>/dev/null; echo ''; echo '[planning-with-files] Read findings.md for research context. Continue from the current phase.'; fi"
+          command: "PLAN_DIR=$(if [ -d \"./plan\" ] && [ -n \"$(ls -d ./plan/*/ 2>/dev/null)\" ]; then recent=$(ls -t ./plan/*/task_plan.md 2>/dev/null | head -1); [ -n \"$recent\" ] && dirname \"$recent\" || echo \".\"; else echo \".\"; fi); if [ -f \"$PLAN_DIR/task_plan.md\" ]; then echo \"[planning-with-files] ACTIVE PLAN — current state:\"; head -50 \"$PLAN_DIR/task_plan.md\"; echo \"\"; echo \"=== recent progress ===\"; tail -20 \"$PLAN_DIR/progress.md\" 2>/dev/null; echo \"\"; echo \"[planning-with-files] Read findings.md for research context. Continue from the current phase.\"; fi"
   PreToolUse:
     - matcher: "Write|Edit|Bash|Read|Glob|Grep"
       hooks:
         - type: command
-          command: "cat task_plan.md 2>/dev/null | head -30 || true"
+          command: "PLAN_DIR=$(if [ -d \"./plan\" ] && [ -n \"$(ls -d ./plan/*/ 2>/dev/null)\" ]; then recent=$(ls -t ./plan/*/task_plan.md 2>/dev/null | head -1); [ -n \"$recent\" ] && dirname \"$recent\" || echo \".\"; else echo \".\"; fi); cat \"$PLAN_DIR/task_plan.md\" 2>/dev/null | head -30 || true"
   PostToolUse:
     - matcher: "Write|Edit"
       hooks:
         - type: command
-          command: "if [ -f task_plan.md ]; then echo '[planning-with-files] Update progress.md with what you just did. If a phase is now complete, update task_plan.md status.'; fi"
+          command: "PLAN_DIR=$(if [ -d \"./plan\" ] && [ -n \"$(ls -d ./plan/*/ 2>/dev/null)\" ]; then recent=$(ls -t ./plan/*/task_plan.md 2>/dev/null | head -1); [ -n \"$recent\" ] && dirname \"$recent\" || echo \".\"; else echo \".\"; fi); if [ -f \"$PLAN_DIR/task_plan.md\" ]; then echo \"[planning-with-files] Update progress.md with what you just did. If a phase is now complete, update task_plan.md status.\"; fi"
   Stop:
     - hooks:
         - type: command
-          command: "export SD=\"${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/plugins/planning-with-files}/scripts\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$SD/check-complete.ps1\" 2>/dev/null || sh \"$SD/check-complete.sh\""
+          command: "export SD=\"${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/plugins/planning-with-files}/scripts\"; PLAN_DIR=$(if [ -d \"./plan\" ] && [ -n \"$(ls -d ./plan/*/ 2>/dev/null)\" ]; then recent=$(ls -t ./plan/*/task_plan.md 2>/dev/null | head -1); [ -n \"$recent\" ] && dirname \"$recent\" || echo \".\"; else echo \".\"; fi); powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$SD/check-complete.ps1\" \"$PLAN_DIR\" 2>/dev/null || sh \"$SD/check-complete.sh\" \"$PLAN_DIR\""
 metadata:
   version: "2.34.0"
 ---

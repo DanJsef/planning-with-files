@@ -1,0 +1,23 @@
+{
+  "active_plan": "/Users/danieljosef/Documents/personal/planning-with-files/.sisyphus/plans/multi-plan-support.md",
+  "started_at": "2026-04-16T13:06:31.023Z",
+  "session_ids": [
+    "ses_269998830ffeDmCUyVOayQZmB7"
+  ],
+  "session_origins": {
+    "ses_269998830ffeDmCUyVOayQZmB7": "direct"
+  },
+  "plan_name": "multi-plan-support",
+  "agent": "atlas",
+  "task_sessions": {
+    "todo:5": {
+      "task_key": "todo:5",
+      "task_label": "5",
+      "task_title": "Modify commands/plan.md for multi-plan support",
+      "session_id": "ses_26998aefcffeBmyULOMoqXIlj9",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-04-16T13:10:27.711Z"
+    }
+  }
+}

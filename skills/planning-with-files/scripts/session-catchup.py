@@ -371,14 +371,53 @@ def extract_messages_after(messages: List[Dict[str, Any]], after_line: int) -> L
     return result
 
 
+def find_plan_subdirs(project_path: str) -> List[Path]:
+    """Find ./plan/*/ subdirectories containing planning files."""
+    plan_dir = Path(project_path, 'plan')
+    if not plan_dir.is_dir():
+        return []
+    subdirs = [p for p in plan_dir.iterdir() if p.is_dir()]
+    return [d for d in subdirs if any((d / f).exists() for f in PLANNING_FILES)]
+
+
+def find_most_recent_plan(project_path: str) -> Optional[Path]:
+    """Find the most recently modified plan in ./plan/*/ or root.
+    
+    Returns the plan directory (./plan/*/ or root) with the most recent
+    task_plan.md, or None if no plans exist.
+    """
+    # First check ./plan/*/ subdirectories
+    plan_dir = Path(project_path, 'plan')
+    if plan_dir.is_dir():
+        plan_tasks = list(plan_dir.glob('*/task_plan.md'))
+        if plan_tasks:
+            # Sort by modification time, most recent first
+            sorted_plans = sorted(plan_tasks, key=safe_stat_mtime, reverse=True)
+            return sorted_plans[0].parent
+    
+    # Fall back to root-level task_plan.md
+    root_task = Path(project_path, 'task_plan.md')
+    if root_task.exists():
+        return Path(project_path)
+    
+    return None
+
+
+def has_active_planning(project_path: str) -> bool:
+    """Check if project has active planning - first in ./plan/*/, then root."""
+    # First check ./plan/*/ subdirectories
+    plan_subdirs = find_plan_subdirs(project_path)
+    if plan_subdirs:
+        return True
+    # Fall back to root-level planning files
+    return any(Path(project_path, f).exists() for f in PLANNING_FILES)
+
+
 def main():
     project_path = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 
     # Check if planning files exist (indicates active task)
-    has_planning_files = any(
-        Path(project_path, f).exists() for f in PLANNING_FILES
-    )
-    if not has_planning_files:
+    if not has_active_planning(project_path):
         # No planning files in this project; skip catchup to avoid noise.
         return
 
